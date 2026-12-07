@@ -1,0 +1,512 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="SmartTools India - Free online financial and utility calculators including EMI, GST, Age, SIP, Percentage Calculators and QR Code Generator.">
+    <meta name="keywords" content="EMI Calculator, GST Calculator, Age Calculator, SIP Calculator, Percentage Calculator, QR Code Generator, Online Tools India">
+    <title>SmartTools India - Free Online Calculators & Utility Tools</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+    <style>
+        :root {
+            --primary: #2563eb;
+            --primary-dark: #1d4ed8;
+            --secondary: #0f172a;
+            --bg: #f8fafc;
+            --card: #ffffff;
+            --text: #1e293b;
+            --muted: #64748b;
+            --border: #e2e8f0;
+            --success: #16a34a;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+        body { background: var(--bg); color: var(--text); line-height: 1.6; }
+        header { background: var(--secondary); color: #fff; padding: 1rem; text-align: center; position: sticky; top: 0; z-index: 100; box-shadow: 0 2px 8px rgba(0,0,0,0.15); }
+        header h1 { font-size: 1.4rem; letter-spacing: 0.5px; }
+        header p { font-size: 0.85rem; color: #94a3b8; }
+        .container { max-width: 900px; margin: 0 auto; padding: 1rem; }
+        .ad-slot { background: #e2e8f0; border: 2px dashed #94a3b8; color: #475569; text-align: center; padding: 1.2rem; margin: 1rem 0; border-radius: 8px; font-size: 0.85rem; font-weight: 600; }
+        .tabs { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 1.2rem; justify-content: center; }
+        .tab-btn { background: var(--card); border: 1px solid var(--border); padding: 0.6rem 1rem; border-radius: 8px; cursor: pointer; font-weight: 600; font-size: 0.9rem; color: var(--text); transition: all 0.2s; flex: 1 1 auto; min-width: 120px; text-align: center; }
+        .tab-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); box-shadow: 0 2px 6px rgba(37,99,235,0.3); }
+        .tool-card { background: var(--card); padding: 1.5rem; border-radius: 12px; box-shadow: 0 4px 12px rgba(0,0,0,0.05); border: 1px solid var(--border); display: none; }
+        .tool-card.active { display: block; animation: fadeIn 0.25s ease; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
+        .tool-card h2 { font-size: 1.25rem; margin-bottom: 1rem; color: var(--secondary); border-bottom: 2px solid var(--bg); padding-bottom: 0.5rem; }
+        .form-group { margin-bottom: 1rem; }
+        label { display: block; font-size: 0.9rem; font-weight: 600; margin-bottom: 0.35rem; color: var(--text); }
+        input, select { width: 100%; padding: 0.7rem; border: 1px solid var(--border); border-radius: 8px; font-size: 1rem; background: #fff; }
+        input:focus, select:focus { outline: none; border-color: var(--primary); }
+        .btn-action { width: 100%; background: var(--primary); color: #fff; border: none; padding: 0.8rem; border-radius: 8px; font-size: 1rem; font-weight: 600; cursor: pointer; margin-top: 0.5rem; }
+        .btn-action:hover { background: var(--primary-dark); }
+        .btn-secondary { background: var(--success); margin-top: 0.75rem; }
+        .result-box { background: #eff6ff; border: 1px solid #bfdbfe; padding: 1rem; border-radius: 8px; margin-top: 1.2rem; display: none; }
+        .result-row { display: flex; justify-content: space-between; padding: 0.4rem 0; border-bottom: 1px solid #dbeafe; font-size: 0.95rem; }
+        .result-row:last-child { border-bottom: none; font-weight: 700; font-size: 1.05rem; color: var(--primary-dark); }
+        #qrcode-output { display: flex; justify-content: center; margin: 1.2rem 0; padding: 1rem; background: #fff; border-radius: 8px; border: 1px solid var(--border); }
+        .seo-section { background: var(--card); padding: 1.5rem; border-radius: 12px; margin-top: 1.5rem; border: 1px solid var(--border); }
+        .seo-section h3 { margin-bottom: 0.75rem; color: var(--secondary); }
+        .faq-item { margin-bottom: 1rem; }
+        .faq-item h4 { font-size: 0.95rem; color: var(--primary-dark); margin-bottom: 0.25rem; }
+        .faq-item p { font-size: 0.9rem; color: var(--muted); }
+        footer { background: var(--secondary); color: #cbd5e1; text-align: center; padding: 1.5rem 1rem; margin-top: 2rem; font-size: 0.85rem; }
+        .footer-links { display: flex; justify-content: center; gap: 1rem; flex-wrap: wrap; margin-bottom: 0.75rem; }
+        .footer-links a { color: #93c5fd; text-decoration: none; cursor: pointer; }
+        .modal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.6); z-index: 200; align-items: center; justify-content: center; padding: 1rem; }
+        .modal-content { background: #fff; padding: 1.5rem; border-radius: 12px; max-width: 550px; width: 100%; max-height: 80vh; overflow-y: auto; }
+        .modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; border-bottom: 1px solid var(--border); padding-bottom: 0.5rem; }
+        .close-btn { background: none; border: none; font-size: 1.5rem; cursor: pointer; }
+    </style>
+</head>
+<body>
+
+<header>
+    <h1>SmartTools India</h1>
+    <p>Fast, Free & Accurate Daily Calculators & Utility Tools</p>
+</header>
+
+<div class="container">
+    <!-- Top AdSense Banner -->
+    <div class="ad-slot">Google AdSense Banner Space (728x90 / Responsive)</div>
+
+    <!-- Tool Navigation Tabs -->
+    <div class="tabs">
+        <button class="tab-btn active" onclick="openTool('emi', this)">EMI Calculator</button>
+        <button class="tab-btn" onclick="openTool('gst', this)">GST Calculator</button>
+        <button class="tab-btn" onclick="openTool('age', this)">Age Calculator</button>
+        <button class="tab-btn" onclick="openTool('sip', this)">SIP Calculator</button>
+        <button class="tab-btn" onclick="openTool('percent', this)">Percentage</button>
+        <button class="tab-btn" onclick="openTool('qr', this)">QR Generator</button>
+    </div>
+
+    <!-- 1. EMI Calculator -->
+    <div id="emi" class="tool-card active">
+        <h2>Home, Car & Personal Loan EMI Calculator</h2>
+        <div class="form-group">
+            <label>Loan Amount (₹)</label>
+            <input type="number" id="emi-amount" placeholder="e.g., 500000" value="500000">
+        </div>
+        <div class="form-group">
+            <label>Interest Rate (% per annum)</label>
+            <input type="number" id="emi-rate" step="0.1" placeholder="e.g., 8.5" value="8.5">
+        </div>
+        <div class="form-group">
+            <label>Loan Tenure (Years)</label>
+            <input type="number" id="emi-years" placeholder="e.g., 5" value="5">
+        </div>
+        <button class="btn-action" onclick="calcEMI()">Calculate EMI</button>
+        <div id="emi-result" class="result-box">
+            <div class="result-row"><span>Monthly EMI:</span><span id="res-emi">₹0</span></div>
+            <div class="result-row"><span>Principal Amount:</span><span id="res-principal">₹0</span></div>
+            <div class="result-row"><span>Total Interest:</span><span id="res-interest">₹0</span></div>
+            <div class="result-row"><span>Total Payable Amount:</span><span id="res-total">₹0</span></div>
+        </div>
+    </div>
+
+    <!-- 2. GST Calculator -->
+    <div id="gst" class="tool-card">
+        <h2>Indian GST Calculator (Inclusive & Exclusive)</h2>
+        <div class="form-group">
+            <label>Amount (₹)</label>
+            <input type="number" id="gst-amount" placeholder="e.g., 10000" value="10000">
+        </div>
+        <div class="form-group">
+            <label>GST Slab (%)</label>
+            <select id="gst-rate">
+                <option value="5">5%</option>
+                <option value="12">12%</option>
+                <option value="18" selected>18%</option>
+                <option value="28">28%</option>
+            </select>
+        </div>
+        <div class="form-group">
+            <label>Calculation Type</label>
+            <select id="gst-type">
+                <option value="exclusive">Add GST (Exclusive)</option>
+                <option value="inclusive">Remove GST (Inclusive)</option>
+            </select>
+        </div>
+        <button class="btn-action" onclick="calcGST()">Calculate GST</button>
+        <div id="gst-result" class="result-box">
+            <div class="result-row"><span>Net Base Amount:</span><span id="res-gst-net">₹0</span></div>
+            <div class="result-row"><span>CGST (Half):</span><span id="res-cgst">₹0</span></div>
+            <div class="result-row"><span>SGST (Half):</span><span id="res-sgst">₹0</span></div>
+            <div class="result-row"><span>Total GST Amount:</span><span id="res-gst-total">₹0</span></div>
+            <div class="result-row"><span>Final Gross Amount:</span><span id="res-gst-final">₹0</span></div>
+        </div>
+    </div>
+
+    <!-- 3. Age Calculator -->
+    <div id="age" class="tool-card">
+        <h2>Exact Age & Next Birthday Calculator</h2>
+        <div class="form-group">
+            <label>Date of Birth</label>
+            <input type="date" id="dob">
+        </div>
+        <div class="form-group">
+            <label>Age at the Date of</label>
+            <input type="date" id="target-date">
+        </div>
+        <button class="btn-action" onclick="calcAge()">Calculate Exact Age</button>
+        <div id="age-result" class="result-box">
+            <div class="result-row"><span>Exact Age:</span><span id="res-age-exact">-</span></div>
+            <div class="result-row"><span>Total Months:</span><span id="res-age-months">-</span></div>
+            <div class="result-row"><span>Total Days:</span><span id="res-age-days">-</span></div>
+            <div class="result-row"><span>Next Birthday In:</span><span id="res-next-bday">-</span></div>
+        </div>
+    </div>
+
+    <!-- 4. SIP Calculator -->
+    <div id="sip" class="tool-card">
+        <h2>Mutual Fund SIP Returns Calculator</h2>
+        <div class="form-group">
+            <label>Monthly Investment (₹)</label>
+            <input type="number" id="sip-amount" placeholder="e.g., 5000" value="5000">
+        </div>
+        <div class="form-group">
+            <label>Expected Annual Return (%)</label>
+            <input type="number" id="sip-rate" step="0.1" placeholder="e.g., 12" value="12">
+        </div>
+        <div class="form-group">
+            <label>Time Period (Years)</label>
+            <input type="number" id="sip-years" placeholder="e.g., 10" value="10">
+        </div>
+        <button class="btn-action" onclick="calcSIP()">Calculate SIP Returns</button>
+        <div id="sip-result" class="result-box">
+            <div class="result-row"><span>Invested Amount:</span><span id="res-sip-invested">₹0</span></div>
+            <div class="result-row"><span>Estimated Returns:</span><span id="res-sip-returns">₹0</span></div>
+            <div class="result-row"><span>Total Wealth Value:</span><span id="res-sip-total">₹0</span></div>
+        </div>
+    </div>
+
+    <!-- 5. Percentage Calculator -->
+    <div id="percent" class="tool-card">
+        <h2>All-in-One Percentage Calculator</h2>
+        <div class="form-group">
+            <label>Select Calculation Mode</label>
+            <select id="pct-mode" onchange="updatePctLabels()">
+                <option value="of">What is X% of Y? (Discount / Commission)</option>
+                <option value="is">X is what % of Y? (Exam Marks Percentage)</option>
+                <option value="change">Percentage Increase / Decrease (Profit / Loss)</option>
+            </select>
+        </div>
+        <div class="form-group">
+            <label id="pct-label-1">Percentage (%)</label>
+            <input type="number" id="pct-val1" placeholder="Enter value 1">
+        </div>
+        <div class="form-group">
+            <label id="pct-label-2">Total Amount / Value</label>
+            <input type="number" id="pct-val2" placeholder="Enter value 2">
+        </div>
+        <button class="btn-action" onclick="calcPercent()">Calculate Percentage</button>
+        <div id="pct-result" class="result-box">
+            <div class="result-row"><span id="res-pct-title">Result:</span><span id="res-pct-val">0</span></div>
+            <div class="result-row" id="pct-extra-row" style="display:none;"><span id="res-pct-extra-label">Final Value:</span><span id="res-pct-extra-val">0</span></div>
+        </div>
+    </div>
+
+    <!-- 6. QR Code Generator -->
+    <div id="qr" class="tool-card">
+        <h2>Instant Free QR Code Generator</h2>
+        <div class="form-group">
+            <label>Enter Website URL, Text, Phone, or UPI ID</label>
+            <input type="text" id="qr-text" placeholder="e.g., https://smarttoolsindia.in or yourname@upi">
+        </div>
+        <div class="form-group">
+            <label>QR Code Color</label>
+            <select id="qr-color">
+                <option value="#000000" selected>Classic Black</option>
+                <option value="#1d4ed8">Royal Blue</option>
+                <option value="#15803d">Dark Green</option>
+                <option value="#b91c1c">Crimson Red</option>
+            </select>
+        </div>
+        <button class="btn-action" onclick="generateQR()">Generate QR Code</button>
+        <div id="qr-wrapper" style="display:none;">
+            <div id="qrcode-output"></div>
+            <button class="btn-action btn-secondary" onclick="downloadQR()">Download QR Code (PNG)</button>
+        </div>
+    </div>
+
+    <!-- Middle AdSense Banner -->
+    <div class="ad-slot">Google AdSense In-Article Ad Space (Responsive)</div>
+
+    <!-- SEO & FAQ Content for Google Ranking & AdSense Approval -->
+    <div class="seo-section">
+        <h3>Why Use SmartTools India?</h3>
+        <p style="font-size:0.92rem; color:var(--muted); margin-bottom:1rem;">
+            SmartTools India provides instant, browser-based financial and daily utility calculators without storing any personal data. Whether you are planning a home loan EMI, calculating GST for business invoices, checking mutual fund SIP growth, or generating high-resolution QR codes, every tool works seamlessly on mobile and desktop devices.
+        </p>
+        <h3>Frequently Asked Questions (FAQs)</h3>
+        <div class="faq-item">
+            <h4>1. How is Loan EMI calculated?</h4>
+            <p>EMI is calculated using the standard reducing balance formula: E = P × r × (1 + r)^n / ((1 + r)^n - 1), where P is principal, r is monthly interest rate, and n is tenure in months.</p>
+        </div>
+        <div class="faq-item">
+            <h4>2. How does Inclusive vs Exclusive GST work?</h4>
+            <p>Exclusive GST adds the selected tax slab (5%, 12%, 18%, or 28%) on top of your base price. Inclusive GST extracts the tax component already included inside an MRP or final bill.</p>
+        </div>
+        <div class="faq-item">
+            <h4>3. Do generated QR codes expire?</h4>
+            <p>No. Static QR codes generated on SmartTools India encode your text or URL directly and never expire.</p>
+        </div>
+    </div>
+
+    <!-- Bottom AdSense Banner -->
+    <div class="ad-slot">Google AdSense Footer Ad Space (Responsive)</div>
+</div>
+
+<footer>
+    <div class="footer-links">
+        <a onclick="openModal('about')">About Us</a>
+        <a onclick="openModal('privacy')">Privacy Policy</a>
+        <a onclick="openModal('disclaimer')">Disclaimer</a>
+        <a onclick="openModal('contact')">Contact Us</a>
+    </div>
+    <p>&copy; 2026 SmartTools India. All Rights Reserved.</p>
+</footer>
+
+<!-- Policy Modal -->
+<div id="info-modal" class="modal" onclick="if(event.target===this) closeModal()">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h3 id="modal-title">Information</h3>
+            <button class="close-btn" onclick="closeModal()">&times;</button>
+        </div>
+        <div id="modal-body" style="font-size:0.9rem; color:#334155;"></div>
+    </div>
+</div>
+
+<script>
+    // Set default date for Age Calculator
+    document.getElementById('target-date').valueAsDate = new Date();
+
+    function openTool(toolId, btn) {
+        document.querySelectorAll('.tool-card').forEach(el => el.classList.remove('active'));
+        document.querySelectorAll('.tab-btn').forEach(el => el.classList.remove('active'));
+        document.getElementById(toolId).classList.add('active');
+        btn.classList.add('active');
+    }
+
+    function formatINR(num) {
+        return '₹' + Math.round(num).toLocaleString('en-IN');
+    }
+
+    // 1. EMI Logic
+    function calcEMI() {
+        const P = parseFloat(document.getElementById('emi-amount').value);
+        const annualRate = parseFloat(document.getElementById('emi-rate').value);
+        const years = parseFloat(document.getElementById('emi-years').value);
+        if (!P || !annualRate || !years) return alert('Please enter valid EMI values.');
+
+        const r = annualRate / 12 / 100;
+        const n = years * 12;
+        const emi = (P * r * Math.pow(1 + r, n)) / (Math.pow(1 + r, n) - 1);
+        const total = emi * n;
+        const interest = total - P;
+
+        document.getElementById('res-emi').innerText = formatINR(emi);
+        document.getElementById('res-principal').innerText = formatINR(P);
+        document.getElementById('res-interest').innerText = formatINR(interest);
+        document.getElementById('res-total').innerText = formatINR(total);
+        document.getElementById('emi-result').style.display = 'block';
+    }
+
+    // 2. GST Logic
+    function calcGST() {
+        const amount = parseFloat(document.getElementById('gst-amount').value);
+        const rate = parseFloat(document.getElementById('gst-rate').value);
+        const type = document.getElementById('gst-type').value;
+        if (!amount) return alert('Please enter a valid amount.');
+
+        let net, gstAmt, finalAmt;
+        if (type === 'exclusive') {
+            net = amount;
+            gstAmt = (amount * rate) / 100;
+            finalAmt = net + gstAmt;
+        } else {
+            finalAmt = amount;
+            net = (amount * 100) / (100 + rate);
+            gstAmt = finalAmt - net;
+        }
+
+        document.getElementById('res-gst-net').innerText = '₹' + net.toFixed(2);
+        document.getElementById('res-cgst').innerText = '₹' + (gstAmt / 2).toFixed(2);
+        document.getElementById('res-sgst').innerText = '₹' + (gstAmt / 2).toFixed(2);
+        document.getElementById('res-gst-total').innerText = '₹' + gstAmt.toFixed(2);
+        document.getElementById('res-gst-final').innerText = '₹' + finalAmt.toFixed(2);
+        document.getElementById('gst-result').style.display = 'block';
+    }
+
+    // 3. Age Logic
+    function calcAge() {
+        const dobVal = document.getElementById('dob').value;
+        const targetVal = document.getElementById('target-date').value;
+        if (!dobVal || !targetVal) return alert('Please select both dates.');
+
+        const dob = new Date(dobVal);
+        const target = new Date(targetVal);
+        if (dob > target) return alert('Date of Birth cannot be after target date.');
+
+        let years = target.getFullYear() - dob.getFullYear();
+        let months = target.getMonth() - dob.getMonth();
+        let days = target.getDate() - dob.getDate();
+
+        if (days < 0) {
+            months--;
+            const prevMonth = new Date(target.getFullYear(), target.getMonth(), 0);
+            days += prevMonth.getDate();
+        }
+        if (months < 0) {
+            years--;
+            months += 12;
+        }
+
+        const diffTime = Math.abs(target - dob);
+        const totalDays = Math.floor(diffTime / (1000 * 60 * 60 * 24));
+        const totalMonths = years * 12 + months;
+
+        let nextBday = new Date(target.getFullYear(), dob.getMonth(), dob.getDate());
+        if (nextBday < target) nextBday.setFullYear(target.getFullYear() + 1);
+        const daysToBday = Math.ceil((nextBday - target) / (1000 * 60 * 60 * 24));
+
+        document.getElementById('res-age-exact').innerText = `${years} Years, ${months} Months, ${days} Days`;
+        document.getElementById('res-age-months').innerText = totalMonths.toLocaleString('en-IN') + ' Months';
+        document.getElementById('res-age-days').innerText = totalDays.toLocaleString('en-IN') + ' Days';
+        document.getElementById('res-next-bday').innerText = daysToBday === 0 ? 'Today! Happy Birthday!' : `${daysToBday} Days`;
+        document.getElementById('age-result').style.display = 'block';
+    }
+
+    // 4. SIP Logic
+    function calcSIP() {
+        const P = parseFloat(document.getElementById('sip-amount').value);
+        const annualRate = parseFloat(document.getElementById('sip-rate').value);
+        const years = parseFloat(document.getElementById('sip-years').value);
+        if (!P || !annualRate || !years) return alert('Please enter valid SIP values.');
+
+        const i = annualRate / 12 / 100;
+        const n = years * 12;
+        const futureValue = P * ((Math.pow(1 + i, n) - 1) / i) * (1 + i);
+        const invested = P * n;
+        const returns = futureValue - invested;
+
+        document.getElementById('res-sip-invested').innerText = formatINR(invested);
+        document.getElementById('res-sip-returns').innerText = formatINR(returns);
+        document.getElementById('res-sip-total').innerText = formatINR(futureValue);
+        document.getElementById('sip-result').style.display = 'block';
+    }
+
+    // 5. Percentage Logic
+    function updatePctLabels() {
+        const mode = document.getElementById('pct-mode').value;
+        const l1 = document.getElementById('pct-label-1');
+        const l2 = document.getElementById('pct-label-2');
+        if (mode === 'of') {
+            l1.innerText = 'Percentage (%)';
+            l2.innerText = 'Total Amount / Value';
+        } else if (mode === 'is') {
+            l1.innerText = 'Obtained Value / Marks';
+            l2.innerText = 'Total Maximum Value / Marks';
+        } else {
+            l1.innerText = 'Initial / Cost Value';
+            l2.innerText = 'Final / Selling Value';
+        }
+    }
+
+    function calcPercent() {
+        const mode = document.getElementById('pct-mode').value;
+        const v1 = parseFloat(document.getElementById('pct-val1').value);
+        const v2 = parseFloat(document.getElementById('pct-val2').value);
+        if (isNaN(v1) || isNaN(v2) || v2 === 0) return alert('Please enter valid numbers.');
+
+        const extraRow = document.getElementById('pct-extra-row');
+        if (mode === 'of') {
+            const res = (v1 / 100) * v2;
+            document.getElementById('res-pct-title').innerText = `${v1}% of ${v2} is:`;
+            document.getElementById('res-pct-val').innerText = res.toFixed(2);
+            extraRow.style.display = 'flex';
+            document.getElementById('res-pct-extra-label').innerText = 'After Subtracting (Discounted Price):';
+            document.getElementById('res-pct-extra-val').innerText = (v2 - res).toFixed(2);
+        } else if (mode === 'is') {
+            const res = (v1 / v2) * 100;
+            document.getElementById('res-pct-title').innerText = 'Percentage (%):';
+            document.getElementById('res-pct-val').innerText = res.toFixed(2) + '%';
+            extraRow.style.display = 'none';
+        } else {
+            if (v1 === 0) return alert('Initial value cannot be 0.');
+            const diff = v2 - v1;
+            const pctChange = (diff / v1) * 100;
+            document.getElementById('res-pct-title').innerText = diff >= 0 ? 'Percentage Increase:' : 'Percentage Decrease:';
+            document.getElementById('res-pct-val').innerText = Math.abs(pctChange).toFixed(2) + '%';
+            extraRow.style.display = 'flex';
+            document.getElementById('res-pct-extra-label').innerText = 'Net Difference:';
+            document.getElementById('res-pct-extra-val').innerText = (diff >= 0 ? '+' : '') + diff.toFixed(2);
+        }
+        document.getElementById('pct-result').style.display = 'block';
+    }
+
+    // 6. QR Code Logic
+    function generateQR() {
+        const text = document.getElementById('qr-text').value.trim();
+        const color = document.getElementById('qr-color').value;
+        if (!text) return alert('Please enter text, URL, or UPI ID.');
+
+        const container = document.getElementById('qrcode-output');
+        container.innerHTML = '';
+        new QRCode(container, {
+            text: text,
+            width: 200,
+            height: 200,
+            colorDark: color,
+            colorLight: "#ffffff",
+            correctLevel: QRCode.CorrectLevel.H
+        });
+        document.getElementById('qr-wrapper').style.display = 'block';
+    }
+
+    function downloadQR() {
+        const img = document.querySelector('#qrcode-output img');
+        const canvas = document.querySelector('#qrcode-output canvas');
+        const link = document.createElement('a');
+        link.download = 'smarttools-qrcode.png';
+        if (img && img.src) {
+            link.href = img.src;
+        } else if (canvas) {
+            link.href = canvas.toDataURL('image/png');
+        }
+        link.click();
+    }
+
+    // Footer Policy Modals
+    const policyData = {
+        about: {
+            title: 'About SmartTools India',
+            text: '<p>SmartTools India is a free online utility platform offering fast, accurate financial calculators and everyday digital tools designed for students, professionals, and small businesses across India.</p>'
+        },
+        privacy: {
+            title: 'Privacy Policy',
+            text: '<p>We respect your privacy. All calculations (EMI, GST, Age, SIP, Percentage, and QR generation) run locally in your web browser. We do not collect, store, or share your financial inputs. Third-party vendors, including Google, use cookies to serve ads based on prior visits to this or other websites.</p>'
+        },
+        disclaimer: {
+            title: 'Disclaimer',
+            text: '<p>The calculators on SmartTools India are provided for informational and educational purposes only. While we strive for mathematical accuracy, please verify final loan, tax, or investment figures with your bank or financial advisor.</p>'
+        },
+        contact: {
+            title: 'Contact Us',
+            text: '<p>Have suggestions for new tools or business inquiries? Reach out to us at: <strong>support@smarttoolsindia.in</strong></p>'
+        }
+    };
+
+    function openModal(key) {
+        document.getElementById('modal-title').innerText = policyData[key].title;
+        document.getElementById('modal-body').innerHTML = policyData[key].text;
+        document.getElementById('info-modal').style.display = 'flex';
+    }
+
+    function closeModal() {
+        document.getElementById('info-modal').style.display = 'none';
+    }
+</script>
+
+</body>
+</html>
